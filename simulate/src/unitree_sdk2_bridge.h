@@ -174,7 +174,19 @@ public:
     virtual void run()
     {
         if(!mj_data_) return;
-        if(lowstate->joystick) { lowstate->joystick->update(); }
+        if(lowstate->joystick) {
+            lowstate->joystick->update();
+            if(mj_data_->time - last_print_time_ > 0.5) {
+                std::cout << "[JOYSTICK DEBUG] update() called, joystick ptr is valid" << std::endl;
+                last_print_time_ = mj_data_->time;
+            }
+        } else {
+            if(mj_data_->time - last_print_time_ > 0.5) {
+                std::cout << "[JOYSTICK DEBUG] lowstate->joystick is NULL - joystick was never created!" << std::endl;
+                last_print_time_ = mj_data_->time;
+            }
+        }
+        // lowcmd
         // lowcmd
         {
             std::lock_guard<std::mutex> lock(lowcmd->mutex_);
@@ -249,6 +261,9 @@ public:
     std::unique_ptr<WirelessController_t> wireless_controller;
     std::shared_ptr<LowCmd_t> lowcmd;
     std::unique_ptr<LowState_t> lowstate;
+
+protected:
+    double last_print_time_ = 0.0;
     
 private:
     unitree::common::RecurrentThreadPtr thread_;

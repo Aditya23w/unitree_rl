@@ -35,6 +35,11 @@
 #include "unitree_sdk2_bridge.h"
 #include "param.h"
 
+#include <atomic>
+
+std::atomic<bool> controller_ready(false);
+std::atomic<bool> mj_ready(false);
+
 #define MUJOCO_PLUGIN_DIR "mujoco_plugin"
 #define NUM_MOTOR_IDL_GO 20
 
@@ -417,7 +422,7 @@ namespace
         if (m)
         {
           // running
-          if (sim.run)
+          if (sim.run && mj_ready.load())
           {
             bool stepped = false;
 
@@ -549,6 +554,7 @@ void PhysicsThread(mj::Simulate *sim, const char *filename)
     {
       sim->Load(m, d, filename);
       mj_forward(m, d);
+      sim->run = 0;  // Start paused
 
       // allocate ctrlnoise
       free(ctrlnoise);
@@ -599,7 +605,9 @@ void *UnitreeSdk2BridgeThread(void *arg)
   } else {
     interface = std::make_unique<Go2Bridge>(m, d);
   }
-  interface->start();
+interface->start();
+  
+  mj_ready.store(true);  // Signal that bridge + controller are ready
   
   while (true)
   {
@@ -634,6 +642,10 @@ void user_key_cb(GLFWwindow* window, int key, int scancode, int act, int mods) {
     if(key==GLFW_KEY_BACKSPACE) {
       mj_resetData(m, d);
       mj_forward(m, d);
+    }
+    if(key==GLFW_KEY_SPACE) {
+      // Toggle pause - use this to manually start after controller is ready
+      // (MuJoCo's default space handler still works via sim UI)
     }
   }
 }

@@ -15,8 +15,14 @@ endif()
 
 include_directories(
   /usr/include/eigen3
-  /usr/local/include/ddscxx
-  /usr/local/include/iceoryx/v2.0.2
+
+  /opt/unitree_robotics/include
+  /opt/unitree_robotics/include/ddscxx
+
+  # Remove these old paths if they don't exist
+  # /usr/local/include/ddscxx
+  # /usr/local/include/iceoryx/v2.0.2
+
   include
   ${ONNXRUNTIME_DIR}/include
   ${PROJECT_SOURCE_DIR}/../../include/
@@ -26,6 +32,8 @@ include_directories(
 file(GLOB CNPY_SRC ${PROJECT_SOURCE_DIR}/../../thirdparty/cnpy/*.cpp)
 
 add_library(cnpy_lib STATIC ${CNPY_SRC})
+
+link_directories(/opt/unitree_robotics/lib)
 
 link_libraries(
   unitree_sdk2

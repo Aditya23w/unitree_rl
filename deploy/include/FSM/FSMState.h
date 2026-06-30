@@ -57,6 +57,17 @@ public:
     {
         lowstate->update();
         if(keyboard) keyboard->update();
+
+        static int counter = 0;
+        if(++counter % 500 == 0) {  // print twice a second at 1kHz
+            auto &j = lowstate->joystick;
+            std::cout << "[DEBUG] LT=" << j.LT.pressed
+                      << " up=" << j.up.pressed
+                      << " RT=" << j.RT.pressed
+                      << " A=" << j.A.pressed
+                      << " timeout=" << lowstate->isJoystickTimeout()
+                      << std::endl;
+        }
     }
 
     void post_run()
